@@ -37,6 +37,7 @@
         </header>
 
         {# Categories circular avatars row #}
+        {# 
         {% set subcats = categories|default([]) %}
         <section class="category-subcategories" data-category-subcategories {% if category %}data-current-category-id="{{ category.id }}"{% endif %} aria-label="{{ trans('common.categories') }}">
             <div class="category-subcategories__list" data-subcategories-list>
@@ -58,6 +59,7 @@
                 {% endfor %}
             </div>
         </section>
+        #}
 
         <div class="product-listing__layout">
             {% if hasFilters %}

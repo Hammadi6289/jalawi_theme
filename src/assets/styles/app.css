@@ -7931,7 +7931,7 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
 }
 
 .topnav-is-dark .site-header--sticky.is-scrolled {
-    background: color-mix(in srgb, var(--color-header-bg, #171a21) 55%, transparent);
+    background: color-mix(in srgb, #171a21 55%, transparent);
 }
 
 .site-header--sticky.is-scrolled::before {
@@ -8177,14 +8177,32 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
 
 /* dark top bar variant */
 .topnav-is-dark .site-header {
-    /* This selector outranks .site-header, so it has to honour the merchant's
-       colour too — otherwise picking one does nothing while dark mode is on. */
-    background: var(--color-header-bg, #171a21);
+    background: #171a21;
     color: #fff;
 }
 
 .topnav-is-dark .site-header__navbar {
     border-color: #2a2e38;
+}
+
+.topnav-is-dark .cat-bar__item > a {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.topnav-is-dark .cat-bar__item > a:hover {
+    color: #ffffff;
+}
+
+.topnav-is-dark .cat-bar__more-btn {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #3a3f4b;
+}
+
+.topnav-is-dark .cat-bar__more-btn:hover,
+.topnav-is-dark .cat-bar__more.is-open .cat-bar__more-btn {
+    color: #ffffff;
+    border-color: var(--color-primary);
 }
 
 .topnav-is-dark .site-header .cart-link {
@@ -8665,7 +8683,7 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
 /* Dark footer variant (footer_is_dark). */
 .footer-is-dark .site-footer,
 .site-footer--dark {
-    background: var(--color-footer-bg, #171a21);
+    background: #171a21;
     color: #d5d9e0;
 }
 
@@ -8691,6 +8709,19 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
 .site-footer--dark .f-social__link {
     background: rgba(255, 255, 255, 0.06);
     color: #d5d9e0;
+}
+
+.footer-is-dark .site-footer__newsletter-form .f-newsletter__input,
+.site-footer--dark .site-footer__newsletter-form .f-newsletter__input {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border: 1px solid #2a2e38;
+}
+
+.footer-is-dark .site-footer__newsletter-form .f-newsletter__input::placeholder,
+.site-footer--dark .site-footer__newsletter-form .f-newsletter__input::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+    opacity: 1;
 }
 
 /* ------------------------------------------------------- blocks (areas) */
@@ -9162,12 +9193,13 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
 /* 3. Price & Actions: Shared base rules */
 .hero-thumb .f-card__price {
     display: inline-flex !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
-    gap: 0.35rem !important;
+    gap: 0.2rem 0.35rem !important;
     padding: 0 !important;
     color: #fff !important;
     min-width: 0 !important;
+    max-width: 100% !important;
     height: auto !important;
     line-height: 1 !important;
     overflow: hidden !important;
@@ -9204,10 +9236,10 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     flex-shrink: 0 !important;
 }
 
-/* Mobile Screens (< 768px): Natural stacked layout — Price on one row, Actions below it */
-@media (max-width: 767px) {
+/* Mobile, Tablet & Small Desktop (< 1200px): Stacked layout — Price on one row, Actions below it so price never hides behind buttons */
+@media (max-width: 1199px) {
     .hero-thumb--product .hero-thumb__body {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
         grid-template-rows: auto auto 1fr auto auto !important;
         padding: 0.5rem 0.65rem !important;
     }
@@ -9228,7 +9260,7 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     .hero-thumb .f-card__price {
         grid-column: 1 !important;
         grid-row: 4 !important;
-        margin: auto 0 0.2rem !important;
+        margin: auto 0 0.25rem !important;
         justify-self: start !important;
         align-self: flex-end !important;
     }
@@ -9243,11 +9275,12 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     }
 }
 
-/* Tablet & Desktop (>= 768px): Single line bottom row with Price (start) and Actions (end) */
-@media (min-width: 768px) {
+/* Large Desktop (>= 1200px): Single line bottom row with Price (start) and Actions (end) */
+@media (min-width: 1200px) {
     .hero-thumb--product .hero-thumb__body {
-        grid-template-columns: 1fr auto !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
         grid-template-rows: auto auto 1fr auto !important;
+        column-gap: 0.45rem !important;
     }
 
     .hero-thumb .f-card__price {
@@ -9503,6 +9536,11 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     display: block;
 }
 
+.testimonials-slider.is-no-overflow .f-slider__controls,
+.brands-slider.is-no-overflow .f-slider__controls {
+    display: none;
+}
+
 /* Track configuration for falak-slider and direct slot */
 .testimonials-slider .f-slider__track,
 .testimonials-grid {
@@ -9698,6 +9736,13 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     width: 100%;
     max-width: 100%;
     display: block;
+    box-sizing: border-box;
+}
+
+.brands-slider .f-slider__viewport {
+    position: relative;
+    padding-inline: 3rem;
+    box-sizing: border-box;
 }
 
 /* Slider Track */
@@ -9709,7 +9754,7 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     gap: var(--brands-gap);
     align-items: center;
     padding-block: 0.75rem;
-    padding-inline: 2.25rem;
+    padding-inline: 0.25rem;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -9725,16 +9770,24 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
         --brands-gap: 1.75rem;
     }
 
+    .brands-slider .f-slider__viewport {
+        padding-inline: 2.75rem;
+    }
+
     .brands-slider .f-slider__track,
     .brands-track {
         grid-auto-columns: calc((100% - 2 * var(--brands-gap)) / 3);
-        padding-inline: 2rem;
+        padding-inline: 0.25rem;
     }
 }
 
 @media (max-width: 768px) {
     .brands-slider {
         --brands-gap: 1.25rem;
+    }
+
+    .brands-slider .f-slider__viewport {
+        padding-inline: 0;
     }
 
     .brands-slider .f-slider__track,
@@ -9774,10 +9827,9 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
 }
 
 .brand-item__logo {
-    max-height: 72px;
-    max-width: 220px;
-    width: auto;
-    height: auto;
+    width: clamp(140px, 16vw, 210px);
+    height: clamp(50px, 5.5vw, 72px);
+    max-width: 100%;
     object-fit: contain;
     filter: grayscale(100%);
     opacity: 0.85;
@@ -21270,7 +21322,18 @@ body.mega-is-open {
     font-weight: 700;
     color: var(--color-primary);
     white-space: nowrap;
-    display: inline-block;
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.lookbook-row__price-was {
+    font-size: 0.82em;
+    font-weight: 400;
+    color: var(--color-text-faint, #9aa1ad);
+    text-decoration: line-through;
 }
 
 @media (max-width: 640px) {
@@ -21680,7 +21743,7 @@ custom-falak-blog-comments {
    which is the whole point of not sending the shopper to the page.
     */
 
-.f-quick-view .f-modal__body {
+.f-quick-view > .f-modal__wrapper > .f-modal__body {
     inline-size: min(76rem, 95vw);
     max-inline-size: 76rem !important;
     padding: 0;
@@ -21688,18 +21751,19 @@ custom-falak-blog-comments {
 }
 
 /*
-   The header is only ever the close button here â€” no title. Lifting it out of
+   The header is only ever the close button here — no title. Lifting it out of
    the flow and into the corner is what lets the picture run to the dialog's top
    edge; left in place it pushed both columns down by a row of empty space.
+   Direct-child combinators ensure nested modals (e.g. Notify me) are unaffected.
 */
-.f-quick-view .f-modal__header {
+.f-quick-view > .f-modal__wrapper > .f-modal__body > .f-modal__header {
     position: absolute;
     inset-block-start: 0.75rem;
     inset-inline-end: 0.75rem;
     z-index: 4;
 }
 
-.f-quick-view .f-modal__close {
+.f-quick-view > .f-modal__wrapper > .f-modal__body > .f-modal__header > .f-modal__close {
     inline-size: 2.4rem;
     block-size: 2.4rem;
     background: var(--color-bg);
@@ -21709,7 +21773,7 @@ custom-falak-blog-comments {
     transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.f-quick-view .f-modal__close:hover {
+.f-quick-view > .f-modal__wrapper > .f-modal__body > .f-modal__header > .f-modal__close:hover {
     background: var(--color-bg);
     color: var(--color-primary);
     border-color: var(--color-primary);
@@ -22266,33 +22330,33 @@ a.qv__eyebrow:hover { color: var(--color-primary); }
    picture's corner.
 */
 @media (min-width: 48.01rem) {
-    .f-quick-view .f-modal__header {
+    .f-quick-view > .f-modal__wrapper > .f-modal__body > .f-modal__header {
         inset-block-start: 1.25rem;
         inset-inline-end: 1.25rem;
     }
 
-    .f-quick-view .f-modal__close,
-    .f-quick-view .f-modal__close:hover {
+    .f-quick-view > .f-modal__wrapper > .f-modal__body > .f-modal__header > .f-modal__close,
+    .f-quick-view > .f-modal__wrapper > .f-modal__body > .f-modal__header > .f-modal__close:hover {
         inline-size: 2.25rem;
         block-size: 2.25rem;
         border-color: transparent;
         background: transparent;
     }
 
-    .f-quick-view .f-modal__close { color: var(--color-text); }
-    .f-quick-view .f-modal__close:hover { color: var(--color-primary); }
+    .f-quick-view > .f-modal__wrapper > .f-modal__body > .f-modal__header > .f-modal__close { color: var(--color-text); }
+    .f-quick-view > .f-modal__wrapper > .f-modal__body > .f-modal__header > .f-modal__close:hover { color: var(--color-primary); }
 }
 
 /* phone */
 
 /*
-   One column, picture first, and the whole dialog scrolls as one â€” two
+   One column, picture first, and the whole dialog scrolls as one — two
    independently scrolling columns on a 380px screen is a trap. The desktop
    additions that only cost height here (thumbs, the hairline in the tools
    row) are dropped.
 */
 @media (max-width: 48rem) {
-    .f-quick-view .f-modal__body { max-inline-size: 100%; }
+    .f-quick-view > .f-modal__wrapper > .f-modal__body { max-inline-size: 100%; }
 
     .qv { grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
 

@@ -177,7 +177,7 @@
                     tile.href = '/products?category_id[]=' + encodeURIComponent(match.id);
                 }
             });
-        }).catch(function () {});
+        }).catch(function () { });
     }
 
     var mosaicCards = Array.prototype.slice.call(document.querySelectorAll('[data-mosaic-category]'));
@@ -187,27 +187,48 @@
         });
     }
 
-    function formatProductPrice(p) {
-        if (!p) return '';
-        if (p.formatted_sale_price) return p.formatted_sale_price;
-        if (p.formatted_price) return p.formatted_price;
-        if (p.sale_price_formatted) return p.sale_price_formatted;
-        if (p.price_formatted) return p.price_formatted;
+    function formatMoneyValue(amount, curr) {
+        if (amount === null || amount === undefined || amount === '') return '';
+        if (window.falak && typeof window.falak.money === 'function') {
+            return window.falak.money(amount, curr);
+        }
+        return amount + (curr ? ' ' + curr : '');
+    }
+
+    function renderRowPrice(priceEl, p) {
+        if (!priceEl || !p) return;
 
         var curr = p.currency || '';
         var sale = (p.discount_price !== undefined && p.discount_price !== null) ? p.discount_price
-            : ((p.discount_price_cents !== undefined && p.discount_price_cents !== null) ? p.discount_price_cents : null);
+            : ((p.discount_price_cents !== undefined && p.discount_price_cents !== null) ? p.discount_price_cents
+                : ((p.sale_price !== undefined && p.sale_price !== null) ? p.sale_price : null));
         var reg = (p.price !== undefined && p.price !== null) ? p.price
             : ((p.price_cents !== undefined && p.price_cents !== null) ? p.price_cents : null);
-        var amount = (sale !== null && Number(sale) > 0) ? sale : reg;
 
-        if (amount !== null && amount !== undefined && window.falak && typeof window.falak.money === 'function') {
-            return window.falak.money(amount, curr);
+        var saleNum = sale !== null ? Number(sale) : NaN;
+        var regNum = reg !== null ? Number(reg) : NaN;
+        var hasDiscount = !isNaN(saleNum) && saleNum > 0 && !isNaN(regNum) && regNum > saleNum;
+
+        var nowText = hasDiscount
+            ? (p.formatted_sale_price || p.sale_price_formatted || formatMoneyValue(sale, curr))
+            : (p.formatted_price || p.price_formatted || formatMoneyValue(reg, curr));
+        if (!nowText) return;
+
+        priceEl.textContent = '';
+        var nowSpan = document.createElement('span');
+        nowSpan.className = 'lookbook-row__price-now';
+        nowSpan.textContent = nowText;
+        priceEl.appendChild(nowSpan);
+
+        if (hasDiscount) {
+            var wasText = p.compare_price_formatted || formatMoneyValue(reg, curr);
+            if (wasText) {
+                var wasDel = document.createElement('del');
+                wasDel.className = 'lookbook-row__price-was';
+                wasDel.textContent = wasText;
+                priceEl.appendChild(wasDel);
+            }
         }
-        if (amount !== null && amount !== undefined) {
-            return amount + (curr ? ' ' + curr : '');
-        }
-        return '';
     }
 
     function fillRowWithProduct(row, p) {
@@ -218,8 +239,7 @@
         }
         var price = row.querySelector('[data-lookbook-price]');
         if (price) {
-            var formatted = formatProductPrice(p);
-            if (formatted) price.textContent = formatted;
+            renderRowPrice(price, p);
         }
         var img = row.querySelector('[data-lookbook-img]');
         if (img && !img.hasAttribute('data-custom')) {
@@ -246,7 +266,7 @@
                     window.falak.product.show(id).then(function (res) {
                         var p = res && res.data ? res.data : res;
                         fillRowWithProduct(row, p);
-                    }).catch(function () {});
+                    }).catch(function () { });
                 } else if (!id) {
                     unassignedRows.push(row);
                 }
@@ -258,7 +278,7 @@
                     unassignedRows.forEach(function (row, idx) {
                         if (products[idx]) fillRowWithProduct(row, products[idx]);
                     });
-                }).catch(function () {});
+                }).catch(function () { });
             }
         });
     }
@@ -353,15 +373,15 @@
         };
         return '<div class="cat-card" data-reveal="slide-left" style="--reveal-delay: ' + (100 + i * 80) + 'ms;" data-category-id="' + escapeHtml(category.id) + '">' +
             '<div class="cat-card__inner">' +
-                '<a class="cat-card__front" href="' + href + '" tabindex="-1" aria-hidden="true">' + img('') + '</a>' +
-                '<div class="cat-card__back">' + img('cat-card__back-img') +
-                    '<span class="cat-card__overlay" aria-hidden="true"></span>' +
-                    '<a class="cat-card__cover" href="' + href + '" tabindex="-1" aria-hidden="true"></a>' +
-                    '<ul class="cat-card__subs" data-cat-subs></ul>' +
-                '</div>' +
+            '<a class="cat-card__front" href="' + href + '" tabindex="-1" aria-hidden="true">' + img('') + '</a>' +
+            '<div class="cat-card__back">' + img('cat-card__back-img') +
+            '<span class="cat-card__overlay" aria-hidden="true"></span>' +
+            '<a class="cat-card__cover" href="' + href + '" tabindex="-1" aria-hidden="true"></a>' +
+            '<ul class="cat-card__subs" data-cat-subs></ul>' +
+            '</div>' +
             '</div>' +
             '<a class="cat-card__label" href="' + href + '"><span class="cat-card__name" data-cat-name>' + escapeHtml(categoryName(category)) + '</span>' + ARROW + '</a>' +
-        '</div>';
+            '</div>';
     }
 
     var pickedCatCards = Array.prototype.slice.call(document.querySelectorAll('.cat-card[data-category-id]'));

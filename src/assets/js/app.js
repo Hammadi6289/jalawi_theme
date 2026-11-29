@@ -4521,4 +4521,39 @@
             }).observe(sum, { childList: true, subtree: true });
         });
     }
+
+    /* Hide slider prev/next controls when all items fit inside the visible track */
+    function syncSliderControlsVisibility() {
+        document.querySelectorAll('.testimonials-slider, .brands-slider').forEach(function (slider) {
+            var track = slider.querySelector('.f-slider__track') || slider.querySelector('.testimonials-grid, .brands-track');
+            if (!track) return;
+            var hasOverflow = track.scrollWidth > track.clientWidth + 4;
+            slider.classList.toggle('is-no-overflow', !hasOverflow);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncSliderControlsVisibility);
+    } else {
+        syncSliderControlsVisibility();
+    }
+    window.addEventListener('load', syncSliderControlsVisibility);
+    window.addEventListener('resize', syncSliderControlsVisibility);
+
+    if (window.ResizeObserver) {
+        var sliderRo = new ResizeObserver(syncSliderControlsVisibility);
+        document.querySelectorAll('.testimonials-slider, .brands-slider').forEach(function (el) {
+            sliderRo.observe(el);
+        });
+    }
+    if (window.MutationObserver) {
+        var sliderRaf = 0;
+        new MutationObserver(function () {
+            if (sliderRaf) return;
+            sliderRaf = requestAnimationFrame(function () {
+                sliderRaf = 0;
+                syncSliderControlsVisibility();
+            });
+        }).observe(document.body, { childList: true, subtree: true });
+    }
 })();
