@@ -581,8 +581,20 @@
                             },
                             "value": "category",
                             "options": [
-                                { "label": { "ar": "تصنيف", "en": "Category" }, "value": "category" },
-                                { "label": { "ar": "رابط مخصص", "en": "Custom link" }, "value": "custom" }
+                                {
+                                    "label": {
+                                        "ar": "تصنيف",
+                                        "en": "Category"
+                                    },
+                                    "value": "category"
+                                },
+                                {
+                                    "label": {
+                                        "ar": "رابط مخصص",
+                                        "en": "Custom link"
+                                    },
+                                    "value": "custom"
+                                }
                             ],
                             "required": false
                         },
@@ -698,8 +710,20 @@
                             },
                             "value": "category",
                             "options": [
-                                { "label": { "ar": "تصنيف", "en": "Category" }, "value": "category" },
-                                { "label": { "ar": "رابط مخصص", "en": "Custom link" }, "value": "custom" }
+                                {
+                                    "label": {
+                                        "ar": "تصنيف",
+                                        "en": "Category"
+                                    },
+                                    "value": "category"
+                                },
+                                {
+                                    "label": {
+                                        "ar": "رابط مخصص",
+                                        "en": "Custom link"
+                                    },
+                                    "value": "custom"
+                                }
                             ],
                             "required": false
                         },
