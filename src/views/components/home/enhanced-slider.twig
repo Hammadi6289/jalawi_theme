@@ -164,7 +164,7 @@
                                         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
                                     </a>
                                 </falak-product-card>
-                                <span class="hero-thumb__desc" data-hero-thumb-desc></span>
+                                <span class="hero-thumb__desc" dir="auto" data-hero-thumb-desc></span>
                             </div>
                         </div>
                     {% elseif card_type == 'category' or card_type == 'link' %}
@@ -177,7 +177,7 @@
                             <a class="hero-thumb__media" href="{{ href }}" tabindex="-1" aria-hidden="true">
                                 {% if card_image|default(slide.image) %}<img src="{{ card_image|default(slide.image) }}" alt="" loading="lazy" data-hero-thumb-image{{ card_image ? ' data-custom' : '' }}>{% endif %}
                             </a>
-                            <a class="hero-thumb__name" href="{{ href }}" data-hero-thumb-title{{ card_title ? ' data-custom' : '' }}>{{ card_title|default(slide.title|default('')) }}</a>
+                            <a class="hero-thumb__name" href="{{ href }}" dir="auto" data-hero-thumb-title{{ card_title ? ' data-custom' : '' }}>{{ card_title|default(slide.title|default('')) }}</a>
                             <a class="hero-thumb__pill" href="{{ href }}" aria-label="{{ card_title|default(slide.title|default(trans('common.view_category'))) }}">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M8 7h9v9"/></svg>
                             </a>

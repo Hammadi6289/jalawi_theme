@@ -9152,6 +9152,7 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    unicode-bidi: plaintext !important;
     max-width: 100% !important;
 }
 
@@ -9163,6 +9164,7 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    unicode-bidi: plaintext !important;
     max-width: 100% !important;
 }
 
@@ -9176,6 +9178,7 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     line-clamp: 2 !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
+    unicode-bidi: plaintext !important;
     white-space: normal !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -9184,6 +9187,24 @@ falak-announcement:not(.f-announce--scroll) .f-announce__inner {
     color: rgba(255, 255, 255, 0.82) !important;
     max-width: 100% !important;
     max-height: 2.6em !important;
+}
+
+.hero-thumb .f-card__title[dir="ltr"],
+.hero-thumb .f-card__link[dir="ltr"],
+.hero-thumb .f-card__title a[dir="ltr"],
+.hero-thumb__desc[dir="ltr"] {
+    direction: ltr !important;
+    unicode-bidi: isolate !important;
+    text-align: left !important;
+}
+
+.hero-thumb .f-card__title[dir="rtl"],
+.hero-thumb .f-card__link[dir="rtl"],
+.hero-thumb .f-card__title a[dir="rtl"],
+.hero-thumb__desc[dir="rtl"] {
+    direction: rtl !important;
+    unicode-bidi: isolate !important;
+    text-align: right !important;
 }
 
 .hero-thumb__desc:empty {

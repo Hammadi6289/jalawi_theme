@@ -52,6 +52,29 @@
     // from the card's own loaded product (no second request) once it renders.
     var HERO_CART_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
 
+    function detectTextDir(text) {
+        if (!text) return '';
+        var s = String(text);
+        for (var i = 0; i < s.length; i++) {
+            var code = s.charCodeAt(i);
+            // Arabic presentation forms
+            if ((code >= 0x0590 && code <= 0x08FF) || (code >= 0xFB1D && code <= 0xFEFC)) {
+                return 'rtl';
+            }
+            // Basic Latin / Latin Extended letters
+            if ((code >= 0x0041 && code <= 0x005A) || (code >= 0x0061 && code <= 0x007A) || (code >= 0x00C0 && code <= 0x024F)) {
+                return 'ltr';
+            }
+        }
+        return 'auto';
+    }
+
+    function applyTextDir(el) {
+        if (!el) return;
+        var dir = detectTextDir(el.textContent);
+        if (dir) el.setAttribute('dir', dir);
+    }
+
     function decorateProductThumb(host) {
         var card = host.querySelector('falak-product-card');
         var target = host.querySelector('[data-hero-thumb-desc]');
@@ -69,6 +92,9 @@
                     target.textContent = (tmp.textContent || '').trim();
                 }
             }
+            applyTextDir(target);
+
+            card.querySelectorAll('.f-card__title, .f-card__title a, .f-card__link').forEach(applyTextDir);
 
             var actions = card.querySelector('.f-card__actions');
 
@@ -138,6 +164,7 @@
                 if (!match) return;
                 var title = card.querySelector('[data-hero-thumb-title]');
                 if (title && !title.hasAttribute('data-custom')) title.textContent = (isArabic && match.name_ar) || match.name;
+                applyTextDir(title);
                 var img = card.querySelector('[data-hero-thumb-image]');
                 var catImage = match.image_url || match.image;
                 if (catImage && img && !img.hasAttribute('data-custom')) img.src = catImage;
