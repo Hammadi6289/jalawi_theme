@@ -16,7 +16,17 @@
         "fonts",
         "color",
         "breadcrumb",
-        "section-styles"
+        "section-styles",
+        "component-fixed-banner",
+        "component-photos-slider",
+        "component-store-features",
+        "component-parallax-background",
+        "component-fixed-products",
+        "mega-menu",
+        "menu-images",
+        "component-products-slider",
+        "component-testimonials",
+        "component-youtube"
     ],
     "compatibility": {
         "platform_min": "1.0.0",
