@@ -77,7 +77,7 @@
                 "en": "Banner"
             },
             "description": {
-                "ar": "أضف ما تشاء. في تخطيط «مميّز» يكون الأول هو البنر الكبير وتُرصّ البقية بجانبه (جلوي: 3).",
+                "ar": "أضف ما تشاء. في تخطيط «مميّز» يكون الأول هو البنر الكبير وتُرصّ البقية بجانبه (جلاوي: 3).",
                 "en": "Add as many as you like. With the “Featured” layout the first one is the large banner and the rest stack beside it (Jalawi: 3)."
             },
             "required": true,
@@ -109,7 +109,7 @@
                         "en": "The beauty of the season"
                     },
                     "banners.title": {
-                        "ar": "من منتجات جلوي",
+                        "ar": "من منتجات جلاوي",
                         "en": "From the products of glowy"
                     },
                     "banners.button_text": {
@@ -352,7 +352,7 @@
             "options": [
                 {
                     "label": {
-                        "ar": "مميّز (جلوي)",
+                        "ar": "مميّز (جلاوي)",
                         "en": "Featured (Jalawi)"
                     },
                     "value": "featured"

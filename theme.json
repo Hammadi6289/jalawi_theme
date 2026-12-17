@@ -1,16 +1,16 @@
 {
     "name": {
-        "ar": "جلوي",
+        "ar": "جلاوي",
         "en": "Jalawi"
     },
     "slug": "jalawi-theme",
-    "version": "1.0.13",
-    "author": "Muhammad Hammad",
-    "author_email": "m.hammad@serajj.sa",
+    "version": "1.0.14",
+    "author": "FalakCart Team",
+    "author_email": "m.mughal@serajj.sa",
     "support_url": null,
     "description": {
-        "ar": "",
-        "en": ""
+        "ar": "ثيم جلاوي: متجر ثنائي اللغة بواجهة عربية أولاً، مصمَّم لمتاجر الجمال والأزياء ونمط الحياة. بدّل بين العربية والإنجليزية بلمسة واحدة، واستمتع بسلايدر رئيسي، ولوك بوك قابل للتسوق، وعرض سريع للمنتجات، ومقارنة المنتجات، وقائمة رئيسية ضخمة، وأكثر من 20 قسمًا جاهزًا للتخصيص من محرر الثيم.",
+        "en": "Jalawi is a bilingual, Arabic-first storefront theme built for beauty, fashion and lifestyle brands. Switch between Arabic and English in one tap, and launch with a hero slider, shoppable lookbook, product quick view, product comparison, a mega menu and 20+ ready-made sections you can customize in the theme editor."
     },
     "features": [
         "fonts",
