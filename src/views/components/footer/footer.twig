@@ -13,7 +13,7 @@
     blueprint's fields, so there is nothing to tag here.
 #}
 {% set gallery = theme.settings.get('footer_gallery')|default([]) %}
-{% set gallery_link = theme.settings.get('footer_gallery_link')|default(theme.settings.get('social_instagram')) %}
+{% set gallery_link = theme.settings.get('footer_gallery_link') %}
 
 <footer class="site-footer{{ theme.settings.get('footer_is_dark') ? ' site-footer--dark' : '' }}">
     <div class="site-footer__main">
@@ -30,19 +30,9 @@
                     <p class="site-footer__about">{{ theme.settings.get('footer_about') }}</p>
                 {% endif %}
 
-                {#
-                    Social accounts. Links stay in the theme's customizer settings;
-                    <falak-social> owns the icon set and the markup, so a new
-                    network is a platform change rather than a theme edit.
-                #}
-                <falak-social
-                    hide-title
-                    link-instagram="{{ theme.settings.get('social_instagram') }}"
-                    link-x_account="{{ theme.settings.get('social_x') }}"
-                    link-tiktok="{{ theme.settings.get('social_tiktok') }}"
-                    link-snapchat="{{ theme.settings.get('social_snapchat') }}"
-                    link-youtube="{{ theme.settings.get('social_youtube') }}"
-                    link-whatsapp="{{ theme.settings.get('social_whatsapp') }}"></falak-social>
+                {# Social accounts come from the store dashboard: <falak-social> reads
+                   them, draws the icons and hides itself when none is saved. #}
+                <falak-social hide-title></falak-social>
             </div>
 
             {# Quick links — two sources, most deliberate first:
@@ -69,7 +59,7 @@
             {% set own_urls = menus.footer_menu|default([])|length > 0
                 ? menus.footer_menu|map(i => i.url)|join('|')
                 : footer_links|map(i => i.url|default(i['footer_links.url']))|join('|') %}
-            {% set show_contact = ('|' ~ contact_url ~ '|') not in ('|' ~ own_urls ~ '|') %}
+            {% set show_contact = ('|' ~ contact_url ~ '|') not in ('|' ~ own_urls ~ '|') and '|contact-us|' not in ('|' ~ own_urls ~ '|') %}
 
             {% if menus.footer_menu|default([])|length > 0 %}
                 <nav class="site-footer__col site-footer__menu" data-reveal="slide-up" style="--reveal-delay: 100ms;" aria-labelledby="footer-links-title"
@@ -93,6 +83,12 @@
                             {% if item_label is iterable %}
                                 {% set item_label = item_label[user.language.code|default('ar')]|default(item_label.ar)|default(item_label.en) %}
                             {% endif %}
+                            {# "return-policy" typed without its slash would break on /product/… #}
+                            {% if item_url starts with 'www.' %}
+                                {% set item_url = 'https://' ~ item_url %}
+                            {% elseif item_url and ':' not in item_url and not (item_url starts with '/' or item_url starts with '#' or item_url starts with '?') %}
+                                {% set item_url = '/' ~ item_url %}
+                            {% endif %}
                             {% if item_url and item_label %}
                                 <li><a href="{{ item_url }}">{{ item_label }}</a></li>
                             {% endif %}
@@ -112,7 +108,8 @@
             </div>
 
             {# Gallery — footer_gallery collection; each tile links to
-               its own URL, else the gallery link / social account.
+               its own URL, else the gallery link, else (app.js) the store's own
+               account on the gallery's network, saved in the dashboard.
                Hover icon dynamically detects from link / title or respects customizer setting. #}
             {% if gallery|length %}
                 {% set gallery_setting_icon = theme.settings.get('footer_gallery_icon')|default('auto') %}
@@ -137,7 +134,7 @@
                 {% endif %}
                 <div class="site-footer__col site-footer__gallery" data-reveal="slide-up" style="--reveal-delay: 200ms;">
                     <h3 class="site-footer__title">{{ gallery_title }}</h3>
-                    <div class="site-footer__gallery-grid">
+                    <div class="site-footer__gallery-grid" data-gallery-network="{{ gallery_setting_icon }}">
                         {% for tile in gallery %}
                             {% set tile_image = tile.image|default(tile['footer_gallery.image']) %}
                             {% set tile_link = tile.link|default(tile['footer_gallery.link'])|default(gallery_link) %}

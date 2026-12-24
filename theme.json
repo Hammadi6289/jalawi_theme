@@ -4,7 +4,7 @@
         "en": "Jalawi"
     },
     "slug": "jalawi-theme",
-    "version": "1.0.14",
+    "version": "1.0.15",
     "author": "FalakCart Team",
     "author_email": "m.mughal@serajj.sa",
     "support_url": null,
@@ -191,8 +191,8 @@
                         "en": "Loader logo"
                     },
                     "description": {
-                        "ar": "يفضّل صورة بخلفية شفافة — اتركها فارغة لاستخدام شعار القالب",
-                        "en": "A transparent-background image works best — leave empty to use the theme's logo"
+                        "ar": "يفضّل صورة بخلفية شفافة — اتركها فارغة لاستخدام شعار المتجر",
+                        "en": "A transparent-background image works best — leave empty to use your store's logo"
                     },
                     "required": false
                 }
@@ -1162,8 +1162,8 @@
                         "en": "Gallery link"
                     },
                     "description": {
-                        "ar": "تفتحه الصور التي ليس لها رابط — اتركه فارغاً لاستخدام حساب التواصل التلقائي",
-                        "en": "Opened by tiles without their own link — leave empty to use the default social account"
+                        "ar": "تفتحه الصور التي ليس لها رابط — اتركه فارغاً لاستخدام حسابك المضاف في لوحة تحكم المتجر",
+                        "en": "Opened by tiles without their own link — leave empty to use the account saved in your store dashboard"
                     },
                     "required": false,
                     "maxLength": 255
@@ -1451,123 +1451,6 @@
                         "en": "Leave empty to keep the theme's own colour"
                     },
                     "required": false
-                }
-            ]
-        },
-        {
-            "group": "social",
-            "name": {
-                "ar": "حسابات التواصل الاجتماعي",
-                "en": "Social media accounts"
-            },
-            "icon": "share-line",
-            "fields": [
-                {
-                    "id": "social_instagram",
-                    "type": "string",
-                    "format": "text",
-                    "label": {
-                        "ar": "انستقرام",
-                        "en": "Instagram"
-                    },
-                    "description": {
-                        "ar": "رابط الحساب كاملاً",
-                        "en": "Full profile URL"
-                    },
-                    "required": false,
-                    "maxLength": 255
-                },
-                {
-                    "id": "social_x",
-                    "type": "string",
-                    "format": "text",
-                    "label": {
-                        "ar": "إكس (تويتر)",
-                        "en": "X (Twitter)"
-                    },
-                    "required": false,
-                    "maxLength": 255
-                },
-                {
-                    "id": "social_tiktok",
-                    "type": "string",
-                    "format": "text",
-                    "label": {
-                        "ar": "تيك توك",
-                        "en": "TikTok"
-                    },
-                    "required": false,
-                    "maxLength": 255
-                },
-                {
-                    "id": "social_snapchat",
-                    "type": "string",
-                    "format": "text",
-                    "label": {
-                        "ar": "سناب شات",
-                        "en": "Snapchat"
-                    },
-                    "required": false,
-                    "maxLength": 255
-                },
-                {
-                    "id": "social_youtube",
-                    "type": "string",
-                    "format": "text",
-                    "label": {
-                        "ar": "يوتيوب",
-                        "en": "YouTube"
-                    },
-                    "required": false,
-                    "maxLength": 255
-                },
-                {
-                    "id": "social_whatsapp",
-                    "type": "string",
-                    "format": "text",
-                    "label": {
-                        "ar": "واتساب",
-                        "en": "WhatsApp"
-                    },
-                    "description": {
-                        "ar": "مثال: https://wa.me/9665xxxxxxxx",
-                        "en": "Example: https://wa.me/9665xxxxxxxx"
-                    },
-                    "required": false,
-                    "maxLength": 255
-                },
-                {
-                    "id": "social_facebook",
-                    "type": "string",
-                    "format": "text",
-                    "label": {
-                        "ar": "فيسبوك",
-                        "en": "Facebook"
-                    },
-                    "required": false,
-                    "maxLength": 255
-                },
-                {
-                    "id": "social_telegram",
-                    "type": "string",
-                    "format": "text",
-                    "label": {
-                        "ar": "تيليجرام",
-                        "en": "Telegram"
-                    },
-                    "required": false,
-                    "maxLength": 255
-                },
-                {
-                    "id": "social_linkedin",
-                    "type": "string",
-                    "format": "text",
-                    "label": {
-                        "ar": "لينكد إن",
-                        "en": "LinkedIn"
-                    },
-                    "required": false,
-                    "maxLength": 255
                 }
             ]
         },

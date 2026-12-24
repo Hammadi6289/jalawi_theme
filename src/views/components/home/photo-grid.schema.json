@@ -84,6 +84,36 @@
             }
         },
         {
+            "id": "source",
+            "type": "items",
+            "format": "dropdown-list",
+            "label": {
+                "ar": "مصدر الفئات",
+                "en": "Categories source"
+            },
+            "description": {
+                "ar": "تلقائي: تُعرض فئات متجرك الرئيسية بصورها وأسمائها وفئاتها الفرعية. مخصص: اختر الصور والفئات بنفسك.",
+                "en": "Automatic shows your store's main categories with their own images, names and sub-categories. Custom lets you pick the photos and categories yourself."
+            },
+            "value": "custom",
+            "options": [
+                {
+                    "label": {
+                        "ar": "مخصص (قابل للتعديل)",
+                        "en": "Custom editable items"
+                    },
+                    "value": "custom"
+                },
+                {
+                    "label": {
+                        "ar": "فئات المتجر تلقائياً",
+                        "en": "Store categories (automatic)"
+                    },
+                    "value": "auto"
+                }
+            ]
+        },
+        {
             "id": "items",
             "type": "collection",
             "format": "collection",
@@ -199,6 +229,12 @@
                     },
                     "required": false,
                     "maxLength": 500
+                }
+            ],
+            "conditions": [
+                {
+                    "id": "source",
+                    "value": "custom"
                 }
             ]
         },

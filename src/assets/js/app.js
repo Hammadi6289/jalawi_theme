@@ -2328,6 +2328,41 @@
         var dropdown = catBar.querySelector('[data-cat-dropdown]');
         if (!moreWrap || !moreBtn || !dropdown) return;
 
+        // The merchant's limit is a maximum: long names can fill the row sooner,
+        // so chips move into "More" until the strip fits the window.
+        var chips = Array.prototype.slice.call(catBar.querySelectorAll('[data-cat-item]'));
+        var groups = dropdown.querySelectorAll('[data-cat-dropdown-group]');
+        var countEl = catBar.querySelector('[data-cat-more-count]');
+        var limit = Math.min(Number(catBar.getAttribute('data-desktop-limit')) || 7, chips.length);
+        var desktopBar = window.matchMedia('(min-width: 861px)');
+
+        function showChips(visible) {
+            chips.forEach(function (chip, index) {
+                chip.classList.toggle('cat-bar__item--overflow', index >= visible);
+                if (groups[index]) groups[index].hidden = index < visible;
+            });
+            moreWrap.hidden = visible >= chips.length;
+            if (countEl) countEl.textContent = String(chips.length - visible);
+        }
+
+        function stripFits() {
+            var first = chips[0].getBoundingClientRect();
+            var lastEl = moreWrap.hidden ? chips[chips.length - 1] : moreWrap;
+            var last = lastEl.getBoundingClientRect();
+            return Math.max(first.right, last.right) - Math.min(first.left, last.left) <= document.documentElement.clientWidth - 48;
+        }
+
+        function fitChips() {
+            var visible = limit;
+            showChips(visible);
+            if (!desktopBar.matches) return;
+            while (visible > 1 && !stripFits()) showChips(--visible);
+        }
+
+        fitChips();
+        window.addEventListener('resize', fitChips);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitChips);
+
         moreBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             var isOpen = moreWrap.classList.toggle('is-open');
@@ -2349,6 +2384,161 @@
             }
         });
     }
+
+    /* Categories bar: sub-categories */
+    /*
+        Desktop: a chip with sub-categories opens them below itself, on hover,
+        or on a first tap where there is no hover (the second follows the
+        link). A keyboard opens them through :focus-within (app.css).
+        Phones: the strip scrolls sideways and would clip a panel, so a tap
+        opens the same list in a bottom sheet.
+    */
+    function initSubcategories() {
+        var parents = Array.prototype.slice.call(document.querySelectorAll('.cat-bar__item.has-children'));
+
+        document.querySelectorAll('[data-cat-dropdown-toggle]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var open = btn.closest('[data-cat-dropdown-group]').classList.toggle('is-expanded');
+                btn.setAttribute('aria-expanded', String(open));
+            });
+        });
+
+        if (!parents.length) return;
+
+        var desktop = window.matchMedia('(min-width: 861px)');
+        var canHover = window.matchMedia('(hover: hover)');
+        var sheet = null;
+        var sheetTrigger = null;
+
+        function setOpen(li, open) {
+            li.classList.toggle('is-open', open);
+            li.querySelector('a').setAttribute('aria-expanded', String(open));
+        }
+
+        function closeAll(except) {
+            parents.forEach(function (li) { if (li !== except) setOpen(li, false); });
+        }
+
+        function openPanel(li) {
+            closeAll(li);
+            setOpen(li, true);
+
+            // Near the window's edge the panel opens inward.
+            var panel = li.querySelector('[data-cat-submenu]');
+            panel.classList.remove('is-flipped');
+            var box = panel.getBoundingClientRect();
+            panel.classList.toggle('is-flipped', box.right > document.documentElement.clientWidth - 8 || box.left < 8);
+        }
+
+        function closeSheet() {
+            if (!sheet || sheet.hidden) return;
+            sheet.hidden = true;
+            document.documentElement.classList.remove('cat-sheet-is-open');
+            if (sheetTrigger) {
+                sheetTrigger.setAttribute('aria-expanded', 'false');
+                sheetTrigger.focus({ preventScroll: true });
+            }
+        }
+
+        function openSheet(li) {
+            var isArabic = (document.documentElement.lang || '').indexOf('ar') === 0;
+
+            if (!sheet) {
+                sheet = document.createElement('div');
+                sheet.className = 'cat-sheet';
+                sheet.hidden = true;
+                sheet.innerHTML = '<div class="cat-sheet__backdrop" data-cat-sheet-close></div>' +
+                    '<div class="cat-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="cat-sheet-title">' +
+                    '<div class="cat-sheet__head"><h2 class="cat-sheet__title" id="cat-sheet-title"></h2>' +
+                    '<button type="button" class="cat-sheet__close" data-cat-sheet-close aria-label="' + (isArabic ? 'إغلاق' : 'Close') + '">' +
+                    '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+                    '<ul class="cat-sheet__list"></ul></div>';
+                sheet.addEventListener('click', function (event) {
+                    if (event.target.closest('[data-cat-sheet-close], a[href]')) closeSheet();
+                });
+                document.body.appendChild(sheet);
+            }
+
+            sheetTrigger = li.querySelector('a');
+            var title = li.querySelector('[data-cat-title]').textContent.trim();
+            var list = sheet.querySelector('.cat-sheet__list');
+
+            sheet.querySelector('.cat-sheet__title').textContent = title;
+            list.innerHTML = li.querySelector('[data-cat-submenu]').innerHTML;
+
+            // The chip itself no longer navigates here, so its listing leads the list.
+            var all = document.createElement('li');
+            var allLink = document.createElement('a');
+            allLink.className = 'cat-sheet__all';
+            allLink.href = sheetTrigger.href;
+            if (sheetTrigger.target) { allLink.target = sheetTrigger.target; allLink.rel = 'noopener'; }
+            allLink.textContent = (isArabic ? 'كل ' : 'All ') + title;
+            all.appendChild(allLink);
+            list.insertBefore(all, list.firstChild);
+
+            sheet.hidden = false;
+            sheetTrigger.setAttribute('aria-expanded', 'true');
+            document.documentElement.classList.add('cat-sheet-is-open');
+            sheet.querySelector('.cat-sheet__close').focus({ preventScroll: true });
+        }
+
+        parents.forEach(function (li) {
+            var link = li.querySelector('a');
+
+            link.addEventListener('click', function (event) {
+                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                if (!desktop.matches) {
+                    event.preventDefault();
+                    openSheet(li);
+                    return;
+                }
+                // detail 0 is a keyboard click: Enter follows the link.
+                if (event.detail === 0 || li.classList.contains('is-open')) return;
+                event.preventDefault();
+                openPanel(li);
+            });
+
+            li.addEventListener('mouseenter', function () {
+                if (desktop.matches && canHover.matches) openPanel(li);
+            });
+            li.addEventListener('mouseleave', function () {
+                if (desktop.matches && canHover.matches) setOpen(li, false);
+            });
+        });
+
+        document.addEventListener('click', function (event) {
+            if (desktop.matches && !event.target.closest('.cat-bar__item.has-children')) closeAll();
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') return;
+            closeSheet();
+            closeAll();
+        });
+
+        // Rotating a tablet past the breakpoint leaves the sheet behind.
+        desktop.addEventListener('change', function () { closeSheet(); closeAll(); });
+    }
+
+    /*  related products */
+    // The list component knows neither "not this one" nor "one row only", so the
+    // product page asks for one spare card and this leaves out what is too many.
+    document.querySelectorAll('falak-products-list[data-exclude-product]').forEach(function (list) {
+        var current = list.getAttribute('data-exclude-product');
+        var max = parseInt(list.getAttribute('data-max-cards'), 10) || Infinity;
+
+        function trim() {
+            var shown = 0;
+            list.querySelectorAll('falak-product-card').forEach(function (card) {
+                var out = card.getAttribute('product-id') === current || shown >= max;
+                card.classList.toggle('is-left-out', out);
+                if (!out) shown++;
+            });
+        }
+
+        trim();
+        new MutationObserver(trim).observe(list, { childList: true, subtree: true });
+    });
 
     /* Newsletter dashboard dynamic data hydration */
     function enhanceNewsletter() {
@@ -2478,6 +2668,7 @@
     enhanceCustomerPages();
     enhanceCartPage();
     initCategoriesBar();
+    initSubcategories();
     enhanceNewsletter();
 
     /* ------------------------------------------------ video commerce */
@@ -3271,7 +3462,10 @@
 /*
  * <custom-falak-testimonials> — the testimonials block's "real reviews" source.
  *
- * Reads GET /api/storefront/reviews and renders them inside Jalawi's
+ * Reads GET /api/storefront/reviews first. That feed only carries reviews the
+ * merchant marked visible, so it can be empty in a store whose customers did
+ * review its products; the approved product reviews fill in then. With none
+ * from either, the whole section hides. Renders them inside Jalawi's
  * <falak-slider class="testimonials-slider"> using the exact same
  * .testimonial-card structure as the manual branch in testimonials.twig.
  */
@@ -3282,8 +3476,28 @@
 
     class CustomFalakTestimonials extends HTMLElement {
         connectedCallback() {
-            if (!window.falak) return;
-            window.falak.onReady(() => this.load());
+            if (this._started) return;
+            this._started = true;
+
+            const start = () => {
+                if (this._loaded) return true;
+                if (!window.falak || typeof window.falak.onReady !== 'function') return false;
+                this._loaded = true;
+                window.falak.onReady(() => this.load());
+                return true;
+            };
+
+            if (start()) return;
+
+            const onReady = () => { start(); };
+            document.addEventListener('falak::ready', onReady, { once: true });
+            window.addEventListener('load', onReady, { once: true });
+
+            let tries = 0;
+            const timer = setInterval(() => {
+                tries += 1;
+                if (start() || tries > 80) clearInterval(timer);
+            }, 100);
         }
 
         escape(v) {
@@ -3302,19 +3516,69 @@
                 ).join('')
                 + '</div>';
 
+            this.reviews = await this.storeReviews(falak, limit);
+            if (!this.reviews.length) this.reviews = await this.productReviews(falak, limit);
+
+            this.render();
+        }
+
+        /* One shape for both feeds, whose columns are named differently. */
+        normalise(row) {
+            const user = row.user || row.customer || {};
+            return {
+                name: row.customer_name || user.name || row.name || '',
+                text: String(row.review_comment || row.review_text || row.comment || '').trim(),
+                rating: Math.max(0, Math.min(5, Math.round(Number(row.review_rating || row.rating) || 0))),
+            };
+        }
+
+        rows(response) {
+            const list = (response && (response.reviews || response.data)) || [];
+            const rows = Array.isArray(list) ? list : (Array.isArray(list.data) ? list.data : []);
+            return rows.map((row) => this.normalise(row)).filter((row) => row.text || row.rating);
+        }
+
+        async storeReviews(falak, limit) {
             try {
                 const response = await falak.api.withoutNotifier(() => falak.api.request('reviews', {
                     params: { per_page: limit },
                 }));
-
-                this.reviews = (response && (response.reviews || response.data)) || [];
-                if (!Array.isArray(this.reviews)) this.reviews = [];
+                return this.rows(response).slice(0, limit);
             } catch (e) {
-                if (falak.logger) falak.logger.warn('custom-falak-testimonials: fetch failed', e);
-                this.reviews = [];
+                if (falak.logger) falak.logger.warn('custom-falak-testimonials: store reviews failed', e);
+                return [];
             }
+        }
 
-            this.render();
+        async productReviews(falak, limit) {
+            try {
+                return await falak.api.withoutNotifier(async () => {
+                    const listing = await falak.product.fetch({ limit: 24, sort: 'top_rated' });
+                    /* Skip products known to have no reviews; one whose row says
+                       nothing about reviews still gets asked. */
+                    const products = ((listing && listing.products) || [])
+                        .filter((p) => (p.reviews_count === undefined && p.reviews_avg_rating === undefined)
+                            || Number(p.reviews_count) > 0 || Number(p.reviews_avg_rating) > 0)
+                        .slice(0, 6);
+                    const lists = await Promise.all(products.map((p) =>
+                        falak.api.request('products/' + encodeURIComponent(p.id) + '/reviews', {
+                            params: { per_page: limit },
+                        }).then((response) => this.rows(response).filter((row) => row.text), () => [])));
+
+                    /* One from each product in turn, so a single best seller
+                       does not fill the whole slider. */
+                    const picked = [];
+                    for (let i = 0; picked.length < limit && lists.some((list) => i < list.length); i++) {
+                        lists.forEach((list) => {
+                            if (i < list.length && picked.length < limit) picked.push(list[i]);
+                        });
+                    }
+                    return picked;
+                });
+            } catch (e) {
+                if (falak.logger) falak.logger.warn('custom-falak-testimonials: product reviews failed', e);
+                return [];
+            }
         }
 
         render() {
@@ -3330,9 +3594,9 @@
             }
 
             const cardsHtml = this.reviews.map((row) => {
-                const name = row.customer_name || falak.lang.get('product.anonymous');
-                const text = row.review_comment || '';
-                const rating = Math.min(5, Math.round(Number(row.review_rating) || 0));
+                const name = row.name || falak.lang.get('product.anonymous');
+                const text = row.text;
+                const rating = row.rating;
 
                 let starsHtml = '';
                 if (showStars && rating > 0) {
@@ -3360,7 +3624,7 @@
             }).join('');
 
             this.innerHTML = '<div class="testimonials-slider-wrap">'
-                + '<falak-slider class="testimonials-slider" slides-per-view="3" gap="1.5rem" show-controls loop>'
+                + '<falak-slider class="testimonials-slider" slides-per-view="3" gap="1.5rem" show-controls loop auto-play auto-play-delay="5000">'
                 + '<div slot="items" class="testimonials-grid">'
                 + cardsHtml
                 + '</div>'
@@ -4400,6 +4664,27 @@
         }
     }, true);
 
+    /* A booking or a download has no parcel: the payment note must not promise tracking */
+    function fixServiceHint(summary, order) {
+        if (!order || summary._hintWatched || !window.falak || !window.falak.lang) return;
+        if (order.requires_shipping === undefined || order.requires_shipping === null || order.requires_shipping) return;
+
+        var hint = window.falak.lang.get('account.payment_required_hint');
+        var serviceHint = window.falak.lang.get('account.payment_required_hint_service');
+        if (!serviceHint || serviceHint.indexOf('payment_required_hint_service') > -1) return;
+
+        function swap() {
+            summary.querySelectorAll('.f-order__banner-text span').forEach(function (el) {
+                if (el.textContent.trim() === hint) el.textContent = serviceHint;
+            });
+        }
+
+        /* The component can draw itself again after this runs. */
+        summary._hintWatched = true;
+        swap();
+        new MutationObserver(swap).observe(summary, { childList: true, subtree: true });
+    }
+
     /* Enhance order summary item prices if original/discounted price is available */
     function enhanceOrderSummaryPrices(root) {
         (root || document).querySelectorAll('falak-order-summary').forEach(function (summary) {
@@ -4485,6 +4770,7 @@
             }
 
             applyPrices(orderData);
+            fixServiceHint(summary, orderData);
 
             var orderNumber = summary.getAttribute('order-number');
             if (orderNumber && !summary._orderFetched) {
@@ -4493,7 +4779,10 @@
                     .then(function (r) { return r.json(); })
                     .then(function (res) {
                         var o = res && (res.order || res.data || res);
-                        if (o) applyPrices(o);
+                        if (o) {
+                            applyPrices(o);
+                            fixServiceHint(summary, o);
+                        }
                     })
                     .catch(function () { });
             }
@@ -4564,6 +4853,34 @@
                 normalizeDateNumerals(sum);
             }).observe(sum, { childList: true, subtree: true });
         });
+    }
+
+    /* Footer gallery: tiles without a link open the store's own account, as
+       saved in the dashboard (Instagram unless the gallery names a network). */
+    function linkFooterGallery() {
+        var grid = document.querySelector('[data-gallery-network]');
+        if (!grid) return;
+        var network = grid.getAttribute('data-gallery-network');
+        network = { auto: 'instagram', x: 'x_account' }[network] || network;
+
+        var icon = document.querySelector('.site-footer falak-social .f-social__link--' + network);
+        if (!icon) return;
+
+        grid.querySelectorAll('span.site-footer__gallery-item').forEach(function (tile) {
+            var link = document.createElement('a');
+            link.className = tile.className;
+            link.href = icon.href;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.setAttribute('aria-label', icon.getAttribute('aria-label') || icon.textContent.trim());
+            link.append.apply(link, Array.from(tile.childNodes));
+            tile.replaceWith(link);
+        });
+    }
+    if (document.readyState === 'complete') {
+        linkFooterGallery();
+    } else {
+        window.addEventListener('load', linkFooterGallery);
     }
 
     /* Hide slider prev/next controls when all items fit inside the visible track */

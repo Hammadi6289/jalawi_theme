@@ -45,7 +45,7 @@
             {% set items = component.items|default([]) %}
             {% if items|length %}
                 <div class="testimonials-slider-wrap" data-reveal="slide-up" style="--reveal-delay: 100ms;">
-                    <falak-slider class="testimonials-slider" slides-per-view="3" gap="1.5rem" show-controls loop
+                    <falak-slider class="testimonials-slider" slides-per-view="3" gap="1.5rem" show-controls loop auto-play auto-play-delay="5000"
                                   data-falak-field="items" data-falak-label="{{ trans('editor.field.items') }}" data-falak-bind="none">
                         <div slot="items" class="testimonials-grid">
                             {% for item in items %}

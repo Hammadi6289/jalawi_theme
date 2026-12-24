@@ -7,6 +7,7 @@
     | Variable                   | Type    | Description                                |
     | component.title            | ?string | section title                              |
     | component.subtitle         | ?string | text under the title                       |
+    | component.source           | ?string | custom (default) = the list below; auto = the store's own main categories |
     | component.items[].category | ?string | category id — name, link, sub-categories   |
     | component.items[].image    | ?string | photo (else the category's own image)      |
     | component.items[].title    | ?string | caption — replaces the category's name     |
@@ -31,7 +32,10 @@
     Styleable parts: `caption` on the card name. The card itself is styled
     through its data-falak-field="items" tag.
 #}
-{% set items = component.items|default([]) %}
+{# `source` is missing on sections saved before it existed: those keep their list. #}
+{% set source = component.source|default('custom') %}
+{% if source is iterable %}{% set source = source|first %}{% endif %}
+{% set items = source == 'auto' ? [] : component.items|default([]) %}
 {% set limit = component.limit|default(8) %}
 {% set columns = component.columns|default(4) %}
 {% set autoplay = component.autoplay is defined ? component.autoplay : true %}
@@ -76,7 +80,7 @@
                 {% endfor %}
             </falak-slider>
         {% else %}
-            {# Empty list: home.js builds the cards (and the slider) from every
+            {# Automatic, or an empty list: home.js builds the cards (and the slider) from every
                main category in the store. #}
             <div class="cats__auto" data-cats-auto{{ autoplay ? ' data-autoplay' : '' }} data-limit="{{ limit }}" data-columns="{{ columns }}"></div>
         {% endif %}

@@ -90,7 +90,7 @@
 
     {% block styles %}{% endblock %}
     {# ?v= busts browser caches from before the dev no-cache header; bump on asset changes #}
-    <link rel="stylesheet" href="{{ 'styles/app.css'|asset }}?v=187">
+    <link rel="stylesheet" href="{{ 'styles/app.css'|asset }}?v=188">
 
     <style>
         :root {
@@ -154,14 +154,18 @@
            paint; an 8s cap means a slow asset can never trap the shopper
            behind it. The logo pops in, floats, and a shine sweeps across it
            (the shine is masked to the logo's own shape via --loader-logo). #}
-        {% set loader_logo = theme.settings.get('loader_image')|default('images/loader-logo.webp'|asset) %}
+        {% set loader_logo = theme.settings.get('loader_image')|default(store.logo) %}
         <div class="page-loader" data-page-loader aria-hidden="true">
             <div class="page-loader__inner">
                 <span class="page-loader__halo"></span>
-                <span class="page-loader__logo" style="--loader-logo: url('{{ loader_logo }}');">
-                    <img src="{{ loader_logo }}" alt="" width="274" height="360" fetchpriority="high">
-                    <span class="page-loader__shine"></span>
-                </span>
+                {% if loader_logo %}
+                    <span class="page-loader__logo" style="--loader-logo: url('{{ loader_logo }}');">
+                        <img src="{{ loader_logo }}" alt="" fetchpriority="high">
+                        <span class="page-loader__shine"></span>
+                    </span>
+                {% else %}
+                    <span class="page-loader__logo page-loader__logo--name">{{ store.name }}</span>
+                {% endif %}
             </div>
         </div>
         <noscript><style>.page-loader { display: none !important; }</style></noscript>
@@ -280,7 +284,7 @@
     {# platform injection: FalakSDK script + init #}
     {% hook 'body:end' %}
 
-    <script defer src="{{ 'js/app.js'|asset }}?v=87"></script>
+    <script defer src="{{ 'js/app.js'|asset }}?v=89"></script>
     <script defer src="{{ 'js/blog.js'|asset }}?v=4"></script>
     {% block scripts %}{% endblock %}
 </body>

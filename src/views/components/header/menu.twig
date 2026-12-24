@@ -149,6 +149,12 @@
                     {% elseif tile_type == 'product' and tile_product %}{% set tile_link = '/product/' ~ tile_product %}
                     {% elseif tile_type == 'products' %}{% set tile_link = '/products' %}
                     {% elseif tile_type == 'home' %}{% set tile_link = '/' %}{% endif %}
+                    {# "return-policy" typed without its slash would break on /product/… #}
+                    {% if tile_link starts with 'www.' %}
+                        {% set tile_link = 'https://' ~ tile_link %}
+                    {% elseif tile_link and ':' not in tile_link and not (tile_link starts with '/' or tile_link starts with '#' or tile_link starts with '?') %}
+                        {% set tile_link = '/' ~ tile_link %}
+                    {% endif %}
                     {% set tile_image = card.image|default(card['mega_menu_cards.image']|default(null)) %}
                     <a class="mega-menu__tile" href="{{ tile_link }}">
                         <span class="mega-menu__tile-media">

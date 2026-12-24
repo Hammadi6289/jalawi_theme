@@ -1,0 +1,17 @@
+{#
+    One level of sub-categories, and every level below it: a sub-category's own
+    children nest in .cat-bar__nested by including this partial again.
+
+    | items | array | the `children` of a categories_menu item |
+#}
+{% for child in items %}
+    {% set grandchildren = child.children|default([]) %}
+    <li>
+        <a href="{{ child.url }}"{{ child.is_new_tab ? ' target="_blank" rel="noopener"' : '' }}>{{ child.title }}</a>
+        {% if grandchildren|length > 0 %}
+            <ul class="cat-bar__nested">
+                {% include 'components.header.cat-tree' with { items: grandchildren } %}
+            </ul>
+        {% endif %}
+    </li>
+{% endfor %}
