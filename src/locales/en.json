@@ -209,6 +209,7 @@
     "cart.subtotal_excl_vat": "Subtotal (Excl. VAT)",
     "cart.vat": "VAT",
     "cart.prices_include_vat": "Prices include VAT",
+    "cart.taxes_at_checkout": "Shipping and taxes are calculated at checkout",
     "cart.items_suffix": "{count} items",
     "cart.enter_coupon_code": "Enter a coupon code.",
     "cart.coupon_applied": "Applied",

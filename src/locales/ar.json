@@ -209,6 +209,7 @@
     "cart.subtotal_excl_vat": "المجموع الفرعي (غير شامل ضريبة القيمة المضافة)",
     "cart.vat": "ضريبة القيمة المضافة",
     "cart.prices_include_vat": "الأسعار تشمل ضريبة القيمة المضافة",
+    "cart.taxes_at_checkout": "تُحسب تكلفة الشحن والضرائب عند إتمام الطلب",
     "cart.items_suffix": "{count} منتجات",
     "cart.enter_coupon_code": "أدخل كود الخصم.",
     "cart.coupon_applied": "مُطبَّق",

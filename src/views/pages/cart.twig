@@ -176,7 +176,7 @@
                             </div>
                             <span class="cart-summary__total-value">{{ falak_currency(cart_total.total) }}</span>
                         </div>
-                        <p class="cart-summary__tax-note">{{ trans('cart.prices_include_vat') }}</p>
+                        <p class="cart-summary__tax-note">{{ trans(vat_amount > 0 ? 'cart.prices_include_vat' : 'cart.taxes_at_checkout') }}</p>
 
                         <a class="btn btn--primary btn--block cart-summary__checkout" href="/checkout">{{ trans('cart.checkout') }}</a>
                     </aside>
